@@ -6,12 +6,12 @@ You need an active Unclass teacher account and a Claude account with access to p
 
 ## Connect and use
 
-1. Install the plugin in Claude. For a local test, zip this repository's contents, including the hidden .claude-plugin directory and .mcp.json file, without the .git directory. Upload through **Customize → Plugins → Add → Upload plugin**.
+1. Add the plugin in Claude from the plugin directory, or upload a release zip through **Customize → Plugins → Add → Upload plugin**.
 2. Open the plugin's **Connectors** tab, add or connect Unclass, and sign in through Unclass's OAuth screen. Claude and Claude Code use automatic OAuth discovery; leave optional client ID and secret fields blank.
 3. Check the teacher, school, and requested permissions before approving. Read access supports browsing and review; write access is needed to save.
 4. Ask Claude to list your courses, then select the course you want to work in.
 
-The plugin uses the same server URL as the [published Unclass connector](https://claude.ai/directory/connectors/unclass-mcp), so an existing connection can be reused rather than exposing duplicate tools. Installing the plugin alone does not authorize access or change lessons.
+The plugin uses the same server URL as the [published Unclass connector](https://claude.ai/directory/connectors/unclass-mcp), so an existing connection can be reused rather than exposing duplicate tools. Adding the plugin alone does not authorize access or change lessons.
 
 ### Example prompts
 
@@ -45,7 +45,7 @@ The integration does not expose student records, student submissions or progress
 
 This package contains static JSON configuration, a Markdown skill, and an icon. It has no executable scripts, hooks, local MCP server, package downloads, additional telemetry, or local credential collection.
 
-Claude connects over HTTPS to **https://school.unclass.app/mcp**. Tool requests send the identifiers, queries, lesson text, exercises, approved image URLs or file references, and other authoring fields needed for the requested operation to Unclass. Unclass returns the requested course and lesson content, media references, and result links to Claude. Saved changes are stored in your Unclass school. The plugin does not independently upload your conversation or scan local files.
+Claude connects over HTTPS to the [Unclass MCP server](https://school.unclass.app/mcp). Tool requests send the identifiers, queries, lesson text, exercises, approved image URLs or file references, and other authoring fields needed for the requested operation to Unclass. Unclass returns the requested course and lesson content, media references, and result links to Claude. Saved changes are stored in your Unclass school. The plugin does not independently upload your conversation or scan local files.
 
 Authentication happens through Unclass OAuth, not by pasting a password or token into chat. The client handles access and refresh tokens; Unclass stores token secrets as hashes. Access tokens last 15 minutes, refresh tokens rotate, and the connection expires 30 days after authorization. If approved, identity permissions also share your account identifier and optionally email address.
 
@@ -58,19 +58,6 @@ In the Unclass school portal, open **Account → AI assistant connections → Di
 - [Connection documentation](https://unclass.app/docs/claude)
 - [Support](https://unclass.app/support)
 - [Terms of service](https://unclass.app/terms)
-
-## Validate and test before release
-
-Run `claude plugin validate . --strict` in this repository. For a Claude Code test, start `claude --plugin-dir .`, authenticate via `/mcp`, and check that the lesson-authoring skill loads. For Claude chat and Cowork, upload the plugin to a test account and connect from its Connectors tab.
-
-In a disposable course, verify:
-
-- A from-scratch request uses course references and makes no lesson writes until the plan and every page (including revisions) are approved. An import waits for one approved full preview and preserves source order.
-- The saved draft returns one **Open lesson** link. A targeted edit preserves unrelated content; a review-only request makes no changes. Ambiguous or destructive requests require clarification or explicit authorization.
-- Approved public image URLs attach in order without file IDs. Declining a generated replacement leaves the old image intact; missing file handoff and unavailable URLs are reported without claiming success.
-- Read-only access refuses lesson writes; disconnecting revokes access. Compare the same prompts with and without the skill. Manifest validation is not an end-to-end test.
-
-Before submitting, run **Validate** in Anthropic's submission portal with this repository and the repository root as the plugin path. Bump the manifest version for each release.
 
 ## License
 
